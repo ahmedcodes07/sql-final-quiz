@@ -1,2 +1,2 @@
 # sql-final-quiz
-sql final  test 
+sql final quiz test 
