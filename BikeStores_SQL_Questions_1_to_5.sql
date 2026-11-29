@@ -1,14 +1,3 @@
-/*
-    BikeStores SQL Assessment — Solutions for Questions 1–5
-    SQL Server (T-SQL)
-
-    Run this script in the BikeStores database.
-    All table references are schema-qualified.
-*/
-
--- =========================================================
--- SECTION A: BASIC
--- =========================================================
 
 -- Q1. Holiday catalog shortlist
 SELECT
@@ -24,11 +13,6 @@ ORDER BY
     p.product_id ASC
 OFFSET 10 ROWS
 FETCH NEXT 10 ROWS ONLY;
-
--- Explanation:
--- ORDER BY defines the row sequence used by OFFSET/FETCH.
--- product_id is a unique tie-breaker so pagination is deterministic
--- when two or more products have the same list_price.
 
 
 -- Q2. Unshipped Pending and Processing orders
@@ -53,13 +37,6 @@ FROM sales.orders AS o
 WHERE o.order_status IN (1, 2)
   AND o.store_id = 1;
 
--- Explanation:
--- The original condition is evaluated as:
--- order_status = 1 OR (order_status = 2 AND store_id = 1).
--- Therefore, it returns Pending orders from every store and
--- Processing orders from store 1 only.
--- Use IS NULL rather than = NULL because comparisons with NULL
--- evaluate to UNKNOWN under SQL Server's three-valued logic.
 
 
 -- Q3. Orders placed in 2017 with customer, store and staff names
@@ -94,16 +71,6 @@ LEFT JOIN production.stocks AS stk
     ON stk.product_id = p.product_id
 WHERE stk.product_id IS NULL;
 
--- Explanation:
--- INNER JOIN would exclude products without a matching stock row;
--- LEFT JOIN preserves those products so they can be identified
--- by checking for NULL in the stock table's product_id.
-
-
--- =========================================================
--- SECTION B: INTERMEDIATE
--- =========================================================
-
 -- Q4. Brand portfolio summary
 SELECT
     b.brand_name,
@@ -122,13 +89,6 @@ ORDER BY
     avg_price DESC,
     b.brand_name ASC;
 
--- Logical clause order (simplified):
--- FROM -> ON/JOIN -> WHERE -> GROUP BY -> HAVING
--- -> SELECT -> DISTINCT -> ORDER BY -> OFFSET/FETCH.
---
--- product_count cannot be referenced in HAVING because HAVING is
--- logically evaluated before the SELECT list creates that alias.
--- Repeat the aggregate expression in HAVING instead.
 
 
 -- Q5. Completed-order net revenue per store and year
@@ -159,7 +119,3 @@ ORDER BY
     s.store_name ASC,
     order_year ASC;
 
--- Explanation:
--- COUNT(o.order_id) would count an order once for every order-item
--- row and would therefore inflate the order count.
--- COUNT(DISTINCT o.order_id) counts each order only once.
